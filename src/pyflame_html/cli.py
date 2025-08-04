@@ -6,6 +6,7 @@ from pathlib import Path
 
 from pyflame_html import __version__
 from pyflame_html.collector import ProfileSummary, profile_module, profile_script
+from pyflame_html.diff import diff_profiles, render_diff_table
 from pyflame_html.renderer import render_flamegraph_html, render_text_table
 
 
@@ -44,6 +45,22 @@ def _cmd_render(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_diff(args: argparse.Namespace) -> int:
+    left_p = Path(args.before)
+    right_p = Path(args.after)
+    for p in (left_p, right_p):
+        if not p.is_file():
+            print(f"error: snapshot not found: {p}", file=sys.stderr)
+            return 2
+    rows = diff_profiles(
+        ProfileSummary.load_json(left_p),
+        ProfileSummary.load_json(right_p),
+        min_delta_ms=args.min_delta,
+    )
+    print(render_diff_table(rows, top=args.top))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="pyflame-html",
@@ -74,6 +91,13 @@ def build_parser() -> argparse.ArgumentParser:
     ren.add_argument("snapshot")
     ren.add_argument("-o", "--output", default="profile.html")
     ren.set_defaults(func=_cmd_render)
+
+    diff = sub.add_parser("diff", help="compare two saved JSON profile snapshots")
+    diff.add_argument("before")
+    diff.add_argument("after")
+    diff.add_argument("--top", type=int, default=20)
+    diff.add_argument("--min-delta", type=float, default=0.05)
+    diff.set_defaults(func=_cmd_diff)
 
     return parser
 
