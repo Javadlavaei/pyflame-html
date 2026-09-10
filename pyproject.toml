@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyflame-html"
-version = "0.1.0"
+version = "0.2.0"
 description = "Zero-dependency Python profiler CLI with hot-path tables, profile diffs, and interactive HTML flamegraphs"
 readme = "README.md"
 license = "MIT"
