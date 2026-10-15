@@ -1,6 +1,6 @@
 # pyflame-html
 
-Zero-dependency Python profiler CLI built on `cProfile`. Prints hot-path tables in the terminal, saves JSON snapshots, compares profiles for regressions, and emits self-contained interactive HTML/SVG flamegraphs (no CDN, no external packages).
+Python CLI profiler built on `cProfile`. Prints hot-path tables in the terminal, exports JSON snapshots, diffs runs for regressions, and renders standalone HTML/SVG flamegraphs without external packages or CDNs.
 
 ## Install
 

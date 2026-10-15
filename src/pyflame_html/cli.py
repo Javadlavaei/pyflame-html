@@ -75,7 +75,6 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--json", help="write raw snapshot JSON")
     run.add_argument("--top", type=int, default=15)
     run.add_argument("--sort", choices=["cum", "self"], default="cum")
-    run.add_argument("script_args", nargs=argparse.REMAINDER)
     run.set_defaults(func=_cmd_run)
 
     mod = sub.add_parser("module", help="profile a runnable Python module")
@@ -84,7 +83,6 @@ def build_parser() -> argparse.ArgumentParser:
     mod.add_argument("--json", help="write raw snapshot JSON")
     mod.add_argument("--top", type=int, default=15)
     mod.add_argument("--sort", choices=["cum", "self"], default="cum")
-    mod.add_argument("module_args", nargs=argparse.REMAINDER)
     mod.set_defaults(func=_cmd_module)
 
     ren = sub.add_parser("render", help="render HTML flamegraph from a JSON snapshot")
@@ -103,7 +101,15 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    raw = list(sys.argv[1:] if argv is None else argv)
+    if "--" in raw:
+        idx = raw.index("--")
+        cli_args, extra_args = raw[:idx], raw[idx + 1 :]
+    else:
+        cli_args, extra_args = raw, []
+    args = build_parser().parse_args(cli_args)
+    args.script_args = extra_args
+    args.module_args = extra_args
     return args.func(args)
 
 

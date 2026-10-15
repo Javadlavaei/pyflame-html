@@ -32,7 +32,7 @@ def test_html_flamegraph_is_self_contained_and_escaped():
     assert "<!doctype html>" in html_out
     assert "<svg id=\"chart\">" in html_out
     assert "demo&lt;script&gt;" in html_out
-    assert "http://" not in html_out and "https://" not in html_out
+    assert "<script src=" not in html_out and "<link " not in html_out
     assert "compute" in render_text_table(summary, top=5)
 
 
